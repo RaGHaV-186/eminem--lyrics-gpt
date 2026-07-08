@@ -14,7 +14,7 @@ eval_iters = 200
 lr = 3e-4
 dropout = 0.2
 
-with open('/Users/raghav/eminem_lyrics.txt', encoding='utf-8') as f:
+with open('eminem_lyrics.txt', encoding='utf-8') as f:
     text = f.read()
 
 allowed = set('abcdefghijklmnopqrstuvwxyz !?,\'.-\n')
@@ -59,6 +59,7 @@ def estimate_loss():
         out[split] = losses.mean()
     model.train()
     return out
+
 
 
 class Head(nn.Module):
@@ -171,3 +172,20 @@ for step in range(max_steps):
 idx = torch.zeros((1, 1), dtype=torch.long).to(device)
 generated = model.generate(idx, max_new_tokens=500)
 print(decode(generated[0].tolist()))
+
+
+checkpoint = {
+    "model_state_dict": model.state_dict(),
+    "config": {
+        "vocab_size": vocab_size,
+        "block_size": block_size,
+        "n_embd": n_embd,
+        "n_heads": n_heads,
+        "n_layers": n_layers,
+        "dropout": dropout,
+    },
+    "stoi": stoi,
+    "itos": itos,
+}
+torch.save(checkpoint, "eminem_gpt.pt")
+print("checkpoint saved")
